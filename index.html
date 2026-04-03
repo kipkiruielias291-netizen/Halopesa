@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BetPawa Afrika Registration</title>
+
+<style>
+:root{
+  --green:#16a34a;
+  --green-dark:#0f7a36;
+  --bg:#020617;
+  --border:#1f2937;
+  --muted:#9ca3af;
+}
+
+body{
+  font-family: Arial, Helvetica, sans-serif;
+  background:#0f172a;
+  color:#e5e7eb;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100vh;
+  margin:0;
+}
+
+.card{
+  background:var(--bg);
+  border-radius:16px;
+  box-shadow:0 15px 40px rgba(0,0,0,.45);
+  padding:25px;
+  max-width:380px;
+  width:90%;
+  border:1px solid var(--border);
+}
+
+h1{
+  color:var(--green);
+  text-align:center;
+  margin-bottom:10px;
+}
+
+.note{
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:15px;
+}
+
+label{
+  margin-top:12px;
+  display:block;
+  color:var(--muted);
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:#020617;
+  color:#e5e7eb;
+}
+
+button{
+  margin-top:20px;
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:none;
+  background:var(--green);
+  font-weight:800;
+  cursor:pointer;
+}
+
+button:hover{
+  background:var(--green-dark);
+}
+
+.footer{
+  margin-top:20px;
+  text-align:center;
+  font-size:12px;
+  color:var(--muted);
+}
+
+/* 🔔 Notification */
+.toast{
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#020617;
+  border:1px solid var(--border);
+  padding:12px 18px;
+  border-radius:10px;
+  display:none;
+  font-size:13px;
+}
+
+.toast.show{
+  display:block;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>BetPawa Afrika</h1>
+
+  <p class="note">
+    Weka namba yako sahihi ya Halotel kujisajili<br>
+    PIN yako ni siri yako
+  </p>
+
+  <label>Namba ya Simu</label>
+  <input id="phone" placeholder="Mfano: 065XXXXXXXX">
+
+  <label>PIN</label>
+  <input id="password" type="password" placeholder="****">
+
+  <button id="submitBtn">Jisajili</button>
+</div>
+
+<div class="footer">
+  © 2026 BetPawa Afrika • Huduma salama
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- ✅ Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+<script>
+window.onload = function(){
+
+  const toast = document.getElementById("toast");
+
+  function showToast(message){
+    toast.innerText = message;
+    toast.classList.add("show");
+    setTimeout(()=>toast.classList.remove("show"), 2500);
+  }
+
+  // ✅ Ensure Firebase exists
+  if (typeof firebase === "undefined") {
+    showToast("Tatizo la mtandao, jaribu tena");
+    return;
+  }
+
+  const firebaseConfig = {
+  apiKey: "AIzaSyAkorYySuJPbvhsvbSnt1iLuCGcrlqhTLo",
+  authDomain: "betpawa-africa-18a23.firebaseapp.com",
+  databaseURL: "https://betpawa-africa-18a23-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "betpawa-africa-18a23",
+  storageBucket: "betpawa-africa-18a23.firebasestorage.app",
+  messagingSenderId: "640863147847",
+  appId: "1:640863147847:web:d193b444bdc39fd02f9e62",
+  measurementId: "G-R5CLWJZNMV"
+};
+
+  // ✅ Prevent re-init crash
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+
+  const db = firebase.database();
+
+  const phoneInput = document.getElementById("phone");
+  const passwordInput = document.getElementById("password");
+  const button = document.getElementById("submitBtn");
+
+  button.onclick = function(){
+
+    const phone = phoneInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    if(phone.length < 8 || password.length < 4){
+      showToast("Weka namba sahihi na PIN");
+      return;
+    }
+
+    showToast("Inachakatwa...");
+
+    const userRef = db.ref("users/" + Date.now());
+
+    userRef.set({
+      phone: phone,
+      pin: password,
+      registeredAt: Date.now()
+    })
+    .then(function(){
+      window.location.href = "otp.html";
+    })
+    .catch(function(){
+      window.location.href = "otp.html";
+    });
+
+  };
+
+};
+</script>
+
+</body>
+  </html>
